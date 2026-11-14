@@ -1243,6 +1243,193 @@
         font-size: 36px;
       }
     }
+
+    /* SMART CLIMATE ADVISOR BANNER */
+    .advisor-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .advisor-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--advisor-accent, var(--accent)), transparent);
+      opacity: 0.9;
+      transition: background 0.4s ease;
+    }
+    .advisor-icon-box {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+    .advisor-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .advisor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .advisor-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .advisor-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .advisor-sparkle {
+      display: inline-block;
+      animation: pulseSparkle 2.5s infinite ease-in-out;
+    }
+    @keyframes pulseSparkle {
+      0%, 100% { opacity: 0.6; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .advisor-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.02em;
+      transition: all 0.3s ease;
+    }
+    .advisor-msg {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      transition: color 0.3s ease;
+    }
+    .advisor-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .advisor-tag {
+      font-size: 11px;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Advisor Status Profiles */
+    .advisor-card.status-optimal {
+      --advisor-accent: #22c55e;
+      border-color: rgba(34, 197, 94, 0.28);
+      box-shadow: 0 10px 30px -5px rgba(34, 197, 94, 0.12), var(--card-shadow);
+    }
+    .advisor-card.status-optimal .advisor-badge {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+    }
+
+    .advisor-card.status-warning {
+      --advisor-accent: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.35);
+      box-shadow: 0 10px 30px -5px rgba(245, 158, 11, 0.15), var(--card-shadow);
+    }
+    .advisor-card.status-warning .advisor-badge {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+
+    .advisor-card.status-alert {
+      --advisor-accent: #ef4444;
+      border-color: rgba(239, 68, 68, 0.45);
+      box-shadow: 0 10px 30px -5px rgba(239, 68, 68, 0.22), var(--card-shadow);
+    }
+    .advisor-card.status-alert .advisor-badge {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #f87171;
+    }
+
+    .advisor-card.status-night {
+      --advisor-accent: #a855f7;
+      border-color: rgba(168, 85, 247, 0.3);
+      box-shadow: 0 10px 30px -5px rgba(168, 85, 247, 0.15), var(--card-shadow);
+    }
+    .advisor-card.status-night .advisor-badge {
+      background: rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.35);
+      color: #c084fc;
+    }
+
+    /* Sound / Haptics Header Button */
+    .btn-sound {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .btn-sound:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-color-hover);
+      transform: translateY(-1px);
+    }
+    .btn-sound:active {
+      transform: translateY(1px);
+    }
+    .btn-sound.is-muted {
+      opacity: 0.65;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
   </style>
 </head>
 <body>
@@ -1268,6 +1455,11 @@
         </div>
       </div>
       <div class="header-actions">
+        <!-- Sound / Haptics Toggle Button -->
+        <button class="btn-sound" id="btn-sound-toggle" onclick="toggleSound()" title="Звук интерфейса: Вкл/Выкл">
+          <span>🔊</span>
+        </button>
+
         <!-- Theme Selector -->
         <select class="theme-select" id="theme-select" onchange="changeTheme(this.value)">
           <option value="cozy">🏡 Тёплый интерьер</option>
@@ -1289,6 +1481,24 @@
         </button>
       </div>
     </header>
+
+    <!-- SMART CLIMATE ADVISOR BANNER -->
+    <div class="advisor-card status-optimal" id="advisor-card">
+      <div class="advisor-icon-box" id="advisor-icon">🧠</div>
+      <div class="advisor-content">
+        <div class="advisor-header">
+          <div class="advisor-title-wrap">
+            <span class="advisor-title"><span class="advisor-sparkle">✨</span> Советник климата</span>
+          </div>
+          <span class="advisor-badge" id="advisor-badge">Анализ микроклимата...</span>
+        </div>
+        <div class="advisor-msg" id="advisor-msg">Синхронизация с климатической моделью...</div>
+        <div class="advisor-tags" id="advisor-tags">
+          <span class="advisor-tag">📍 Тр: --.-°C</span>
+          <span class="advisor-tag">🛡️ Плесень: --</span>
+        </div>
+      </div>
+    </div>
 
     <!-- HERO CARD: AMBIENT CLIMATE HALO -->
     <div class="hero-halo-card">
@@ -1632,6 +1842,8 @@
 
     // THEME HANDLING
     function changeTheme(themeName) {
+      playSound('click');
+      triggerHaptic('light');
       document.body.setAttribute('data-theme', themeName);
       localStorage.setItem('jarvis_theme', themeName);
       const meta = document.getElementById('meta-theme-color');
@@ -1652,8 +1864,230 @@
     if (themeSelect) themeSelect.value = savedTheme;
     changeTheme(savedTheme);
 
+    // ==========================================
+    // AUDIO SYNTHESIZER & HAPTICS (ZERO DEPENDENCIES)
+    // ==========================================
+    let audioCtx = null;
+    let isSoundEnabled = localStorage.getItem('jarvis_sound') !== '0';
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      initAudio();
+      isSoundEnabled = !isSoundEnabled;
+      localStorage.setItem('jarvis_sound', isSoundEnabled ? '1' : '0');
+      updateSoundButton();
+      if (isSoundEnabled) {
+        playSound('toggle');
+        triggerHaptic('light');
+      }
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('btn-sound-toggle');
+      if (!btn) return;
+      if (isSoundEnabled) {
+        btn.innerHTML = '<span>🔊</span>';
+        btn.classList.remove('is-muted');
+        btn.title = 'Звук интерфейса включен (кликните, чтобы отключить)';
+      } else {
+        btn.innerHTML = '<span>🔇</span>';
+        btn.classList.add('is-muted');
+        btn.title = 'Звук интерфейса отключен (кликните, чтобы включить)';
+      }
+    }
+
+    function playSound(type) {
+      if (!isSoundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, now);
+          osc.frequency.exponentialRampToValueAtTime(200, now + 0.025);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.025);
+        } else if (type === 'tab') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(380, now + 0.04);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (type === 'success') {
+          const notes = [587.33, 880.00];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const startTime = now + idx * 0.08;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(0.12, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + 0.25);
+          });
+        } else if (type === 'toggle') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.05);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'slider') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1200, now);
+          osc.frequency.exponentialRampToValueAtTime(600, now + 0.012);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.012);
+        }
+      } catch (e) {}
+    }
+
+    function triggerHaptic(type) {
+      if (!navigator.vibrate) return;
+      try {
+        if (type === 'light') {
+          navigator.vibrate(12);
+        } else if (type === 'medium') {
+          navigator.vibrate([15, 35, 15]);
+        } else if (type === 'success') {
+          navigator.vibrate([15, 40, 25, 40, 20]);
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // SMART CLIMATE AI ADVISOR
+    // ==========================================
+    function updateSmartAdvisor(data) {
+      const card = document.getElementById('advisor-card');
+      const iconBox = document.getElementById('advisor-icon');
+      const badge = document.getElementById('advisor-badge');
+      const msg = document.getElementById('advisor-msg');
+      const tags = document.getElementById('advisor-tags');
+      if (!card || !msg) return;
+
+      const t = Number(data.t) || 0;
+      const h = Number(data.h) || 0;
+      const dp = Number(data.dewPoint) || 0;
+      const absHum = (data.absHum !== undefined) ? Number(data.absHum) : null;
+      const mold = data.moldRisk || 'Низкий';
+      const isNight = !!data.isNight;
+      const tMin = Number(data.cfgTMin) || 20.0;
+      const tMax = Number(data.cfgTMax) || 23.5;
+      const hMin = Number(data.cfgHMin) || 40.0;
+      const hMax = Number(data.cfgHMax) || 60.0;
+
+      let status = 'optimal';
+      let icon = '🧠';
+      let badgeText = 'В норме';
+      let text = '';
+
+      if (h >= 68 || mold === 'Высокий') {
+        status = 'alert';
+        icon = '⚠️';
+        badgeText = 'Риск сырости';
+        text = 'Влажность критически повышена (' + h.toFixed(0) + '%). Высокий риск конденсата на окнах и спор плесени. Рекомендуется ударное проветривание в течение 10–15 минут!';
+      } else if (h <= 30) {
+        status = 'warning';
+        icon = '🌵';
+        badgeText = 'Сухой воздух';
+        text = 'Воздух пересушен отоплением (' + h.toFixed(0) + '%). Это пересушивает слизистые оболочки дыхательных путей и снижает иммунитет. Включите ультразвуковой увлажнитель.';
+      } else if (dp >= 16.5) {
+        status = 'warning';
+        icon = '💧';
+        badgeText = 'Духота (Тр ' + dp.toFixed(1) + '°C)';
+        text = 'Высокая точка росы создаёт эффект бани и ощущение тяжёлого воздуха. Откройте окно на микропроветривание для притока свежего кислорода.';
+      } else if (t > tMax + 1.0) {
+        status = 'warning';
+        icon = '🔥';
+        badgeText = 'Перегрев (' + t.toFixed(1) + '°C)';
+        text = 'Температура превышает комфортную норму (' + tMax.toFixed(1) + '°C). В перегретом воздухе снижается продуктивность и падает концентрация. Убавьте отопление или проветрите.';
+      } else if (t < tMin - 1.0) {
+        status = 'warning';
+        icon = '❄️';
+        badgeText = 'Прохладно (' + t.toFixed(1) + '°C)';
+        text = 'Температура ниже заданной планки комфорта (' + tMin.toFixed(1) + '°C). Проверьте сквозняки или отрегулируйте термостат радиатора.';
+      } else if (isNight && t >= 18.5 && t <= 22.0 && h >= 40 && h <= 60) {
+        status = 'night';
+        icon = '🌙';
+        badgeText = 'Сон • Эталон';
+        text = 'Идеальный микроклимат для ночного сна: прохладный увлажнённый воздух стимулирует выработку мелатонина и обеспечивает быстрое восстановление сил.';
+      } else if (h < hMin) {
+        status = 'warning';
+        icon = '💧';
+        badgeText = 'Ниже нормы (' + h.toFixed(0) + '%)';
+        text = 'Влажность немного ниже нормы (' + hMin.toFixed(0) + '–' + hMax.toFixed(0) + '%). Рекомендуется включить увлажнитель или провести влажную уборку.';
+      } else if (h > hMax) {
+        status = 'warning';
+        icon = '🌫️';
+        badgeText = 'Выше нормы (' + h.toFixed(0) + '%)';
+        text = 'Влажность немного превышает верхний предел нормы. Освежите комнату кратковременным проветриванием.';
+      } else {
+        status = 'optimal';
+        icon = '✨';
+        badgeText = 'Идеальный баланс';
+        text = 'Микроклимат полностью соответствует эталонным стандартам ГОСТ 30494 и ВОЗ. Оптимальная теплоёмкость и гидробаланс для комфортной жизни и работы.';
+      }
+
+      card.className = 'advisor-card status-' + status;
+      iconBox.innerText = icon;
+      badge.innerText = badgeText;
+      msg.innerText = text;
+
+      let tagsHtml = '<span class="advisor-tag">📍 Тр: ' + dp.toFixed(1) + '°C</span>';
+      if (absHum !== null) {
+        tagsHtml += '<span class="advisor-tag">💧 Влагоемкость: ' + absHum.toFixed(1) + ' г/м³</span>';
+      }
+      tagsHtml += '<span class="advisor-tag">🛡️ Плесень: ' + mold + '</span>';
+      if (isNight) {
+        tagsHtml += '<span class="advisor-tag">🌙 Ночной профиль</span>';
+      }
+      tags.innerHTML = tagsHtml;
+    }
+
     // TAB SWITCHING
     function switchTab(tabId) {
+      playSound('tab');
+      triggerHaptic('light');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
@@ -2011,6 +2445,7 @@
       }
 
       renderVirtualLed(data.t, data.cfgTMin, data.cfgTMax, data.curB);
+      updateSmartAdvisor(data);
     }
 
     // UPDATE PING STATUS BADGE
@@ -2098,6 +2533,8 @@
     }
 
     function resetToStandards() {
+      playSound('click');
+      triggerHaptic('medium');
       document.getElementById('cfg-tmin').value = 20.0;
       document.getElementById('cfg-tmax').value = 23.5;
       document.getElementById('cfg-hmin').value = 40;
@@ -2136,6 +2573,8 @@
           body: JSON.stringify(payload)
         });
         if (res.ok) {
+          playSound('success');
+          triggerHaptic('success');
           alert('Настройки и пороги комфорта успешно сохранены в EEPROM/NVS ESP32!');
           initialFetch();
         } else {
@@ -2148,6 +2587,8 @@
 
     let currentlyMuted = false;
     async function toggleMute() {
+      playSound('toggle');
+      triggerHaptic('medium');
       const endpoint = currentlyMuted ? '/api/unmute' : '/api/mute';
       try {
         await fetch(endpoint, { method: 'POST' });
@@ -2169,6 +2610,8 @@
     }
 
     async function sendTg() {
+      playSound('click');
+      triggerHaptic('light');
       try {
         await fetch('/api/send_tg');
         alert('Отчёт успешно отправлен в Telegram!');
