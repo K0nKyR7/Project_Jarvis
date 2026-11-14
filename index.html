@@ -1457,11 +1457,12 @@
       <div class="header-actions">
         <!-- Sound / Haptics Toggle Button -->
         <button class="btn-sound" id="btn-sound-toggle" onclick="toggleSound()" title="Звук интерфейса: Вкл/Выкл">
-          <span>🔊</span>
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text">Звук</span>
         </button>
 
         <!-- Theme Selector -->
-        <select class="theme-select" id="theme-select" onchange="changeTheme(this.value)">
+        <select class="theme-select" id="theme-select" onchange="changeTheme(this.value, true)">
           <option value="cozy">🏡 Тёплый интерьер</option>
           <option value="fog">🌫️ Туман</option>
           <option value="oasis">🪴 Зелёный оазис</option>
@@ -1840,10 +1841,193 @@
     let sseSource = null;
     let lastPingStart = 0;
 
+// ==========================================
+    // AUDIO SYNTHESIZER & HAPTICS (ZERO DEPENDENCIES)
+    // ==========================================
+    let audioCtx = null;
+    let isSoundEnabled = (localStorage.getItem('jarvis_sound') !== '0');
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {
+        console.warn("AudioContext init error:", e);
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      initAudio();
+      document.removeEventListener('pointerdown', unlockAudio);
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('keydown', unlockAudio);
+    }
+    document.addEventListener('pointerdown', unlockAudio, { passive: true });
+    document.addEventListener('click', unlockAudio, { passive: true });
+    document.addEventListener('keydown', unlockAudio, { passive: true });
+
+    function toggleSound() {
+      initAudio();
+      isSoundEnabled = !isSoundEnabled;
+      localStorage.setItem('jarvis_sound', isSoundEnabled ? '1' : '0');
+      updateSoundButton();
+      if (isSoundEnabled) {
+        playSound('toggle');
+        triggerHaptic('light');
+      }
+    }
+    window.toggleSound = toggleSound;
+
+    function updateSoundButton() {
+      const btn = document.getElementById('btn-sound-toggle');
+      const icon = document.getElementById('sound-icon');
+      const text = document.getElementById('sound-text');
+      if (!btn) return;
+      if (isSoundEnabled) {
+        if (icon) icon.innerText = '🔊';
+        if (text) text.innerText = 'Звук';
+        btn.classList.remove('is-muted');
+        btn.setAttribute('title', 'Звук включен (нажмите, чтобы отключить)');
+      } else {
+        if (icon) icon.innerText = '🔇';
+        if (text) text.innerText = 'Без звука';
+        btn.classList.add('is-muted');
+        btn.setAttribute('title', 'Звук отключен (нажмите, чтобы включить)');
+      }
+    }
+    window.updateSoundButton = updateSoundButton;
+
+    function playSound(type) {
+      if (!isSoundEnabled) return;
+      try {
+        const ctx = initAudio();
+        if (!ctx) return;
+
+        const executePlay = () => {
+          try {
+            const now = ctx.currentTime;
+            if (type === 'click') {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(800, now);
+              osc.frequency.exponentialRampToValueAtTime(240, now + 0.045);
+              gain.gain.setValueAtTime(0.25, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.05);
+            } else if (type === 'tab') {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(600, now);
+              osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+              gain.gain.setValueAtTime(0.3, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.065);
+            } else if (type === 'toggle') {
+              const osc1 = ctx.createOscillator();
+              const gain1 = ctx.createGain();
+              osc1.type = 'sine';
+              osc1.frequency.setValueAtTime(440, now);
+              gain1.gain.setValueAtTime(0.28, now);
+              gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+              osc1.connect(gain1);
+              gain1.connect(ctx.destination);
+              osc1.start(now);
+              osc1.stop(now + 0.065);
+
+              const osc2 = ctx.createOscillator();
+              const gain2 = ctx.createGain();
+              osc2.type = 'sine';
+              osc2.frequency.setValueAtTime(659.25, now + 0.05);
+              gain2.gain.setValueAtTime(0.28, now + 0.05);
+              gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+              osc2.connect(gain2);
+              gain2.connect(ctx.destination);
+              osc2.start(now + 0.05);
+              osc2.stop(now + 0.125);
+            } else if (type === 'success') {
+              const notes = [523.25, 659.25, 783.99];
+              notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const startTime = now + idx * 0.07;
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.28, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.23);
+              });
+            } else if (type === 'slider') {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(1000, now);
+              osc.frequency.exponentialRampToValueAtTime(450, now + 0.02);
+              gain.gain.setValueAtTime(0.12, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.025);
+            }
+          } catch (err) {
+            console.warn("Audio node error:", err);
+          }
+        };
+
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(executePlay).catch(() => {});
+        } else {
+          executePlay();
+        }
+      } catch (e) {
+        console.warn("playSound error:", e);
+      }
+    }
+    window.playSound = playSound;
+
+    function triggerHaptic(type) {
+      if (!navigator.vibrate) return;
+      try {
+        if (type === 'light') {
+          navigator.vibrate(12);
+        } else if (type === 'medium') {
+          navigator.vibrate([15, 35, 15]);
+        } else if (type === 'success') {
+          navigator.vibrate([15, 40, 25, 40, 20]);
+        }
+      } catch (e) {}
+    }
+    window.triggerHaptic = triggerHaptic;
+
+    // Immediately synchronize sound button state
+    updateSoundButton();
+
+
     // THEME HANDLING
-    function changeTheme(themeName) {
-      playSound('click');
-      triggerHaptic('light');
+    function changeTheme(themeName, userInitiated = false) {
+      if (userInitiated) {
+        playSound('click');
+        triggerHaptic('light');
+      }
       document.body.setAttribute('data-theme', themeName);
       localStorage.setItem('jarvis_theme', themeName);
       const meta = document.getElementById('meta-theme-color');
@@ -1864,135 +2048,8 @@
     if (themeSelect) themeSelect.value = savedTheme;
     changeTheme(savedTheme);
 
-    // ==========================================
-    // AUDIO SYNTHESIZER & HAPTICS (ZERO DEPENDENCIES)
-    // ==========================================
-    let audioCtx = null;
-    let isSoundEnabled = localStorage.getItem('jarvis_sound') !== '0';
 
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
 
-    function toggleSound() {
-      initAudio();
-      isSoundEnabled = !isSoundEnabled;
-      localStorage.setItem('jarvis_sound', isSoundEnabled ? '1' : '0');
-      updateSoundButton();
-      if (isSoundEnabled) {
-        playSound('toggle');
-        triggerHaptic('light');
-      }
-    }
-
-    function updateSoundButton() {
-      const btn = document.getElementById('btn-sound-toggle');
-      if (!btn) return;
-      if (isSoundEnabled) {
-        btn.innerHTML = '<span>🔊</span>';
-        btn.classList.remove('is-muted');
-        btn.title = 'Звук интерфейса включен (кликните, чтобы отключить)';
-      } else {
-        btn.innerHTML = '<span>🔇</span>';
-        btn.classList.add('is-muted');
-        btn.title = 'Звук интерфейса отключен (кликните, чтобы включить)';
-      }
-    }
-
-    function playSound(type) {
-      if (!isSoundEnabled) return;
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-
-        if (type === 'click') {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(800, now);
-          osc.frequency.exponentialRampToValueAtTime(200, now + 0.025);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.025);
-        } else if (type === 'tab') {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(540, now);
-          osc.frequency.exponentialRampToValueAtTime(380, now + 0.04);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.04);
-        } else if (type === 'success') {
-          const notes = [587.33, 880.00];
-          notes.forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            const startTime = now + idx * 0.08;
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, startTime);
-            gain.gain.setValueAtTime(0.12, startTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.25);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(startTime);
-            osc.stop(startTime + 0.25);
-          });
-        } else if (type === 'toggle') {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.exponentialRampToValueAtTime(660, now + 0.05);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.05);
-        } else if (type === 'slider') {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(1200, now);
-          osc.frequency.exponentialRampToValueAtTime(600, now + 0.012);
-          gain.gain.setValueAtTime(0.03, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.012);
-        }
-      } catch (e) {}
-    }
-
-    function triggerHaptic(type) {
-      if (!navigator.vibrate) return;
-      try {
-        if (type === 'light') {
-          navigator.vibrate(12);
-        } else if (type === 'medium') {
-          navigator.vibrate([15, 35, 15]);
-        } else if (type === 'success') {
-          navigator.vibrate([15, 40, 25, 40, 20]);
-        }
-      } catch (e) {}
-    }
 
     // ==========================================
     // SMART CLIMATE AI ADVISOR
@@ -2619,6 +2676,12 @@
         alert('Ошибка при отправке отчёта в Telegram!');
       }
     }
+
+    updateSoundButton();
+    const bDaySlider = document.getElementById('cfg-bday');
+    if (bDaySlider) bDaySlider.addEventListener('input', () => playSound('slider'));
+    const bNightSlider = document.getElementById('cfg-bnight');
+    if (bNightSlider) bNightSlider.addEventListener('input', () => playSound('slider'));
 
     initialFetch();
     connectSSE();
