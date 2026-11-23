@@ -1,5 +1,7 @@
 # 🌐 Руководство по интеграциям Project Jarvis v3.0
 
+![Project Jarvis Web UI](image.png)
+
 В версии **v3.0** устройство Jarvis поддерживает полную экосистему умного дома: **Apple HomeKit**, **Home Assistant**, **Яндекс Алису**, **Web OTA**, **PWA-режим** и автономный **Wi-Fi Captive Portal**.
 
 ---

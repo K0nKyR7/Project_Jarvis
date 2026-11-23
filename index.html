@@ -1430,6 +1430,112 @@
       border-color: rgba(239, 68, 68, 0.35);
     }
 
+
+    /* DEMO / SIMULATION MODE CONTROLS */
+    .btn-demo {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .btn-demo:hover {
+      background: var(--bg-card-hover);
+      border-color: #a855f7;
+      transform: translateY(-1px);
+    }
+    .btn-demo:active {
+      transform: translateY(1px);
+    }
+    .btn-demo.is-active {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: #a855f7;
+      color: #f3e8ff;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
+    }
+
+    .demo-bar {
+      background: var(--bg-card);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: var(--card-radius);
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.15), var(--card-shadow);
+      animation: demoSlideIn 0.3s ease;
+      flex-wrap: wrap;
+    }
+    @keyframes demoSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .demo-bar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #c084fc;
+    }
+    .demo-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c084fc;
+      box-shadow: 0 0 10px #c084fc;
+      animation: demoPulseAnim 1.5s infinite ease-in-out;
+    }
+    @keyframes demoPulseAnim {
+      0%, 100% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .demo-scenarios {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .demo-chip:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: #a855f7;
+    }
+    .demo-chip.active {
+      background: rgba(168, 85, 247, 0.3);
+      border-color: #c084fc;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+    }
+
   </style>
 </head>
 <body>
@@ -1461,6 +1567,12 @@
           <span id="sound-text">Звук</span>
         </button>
 
+        <!-- Demo Mode Toggle Button -->
+        <button class="btn-demo" id="btn-demo-toggle" onclick="toggleDemoMode()" title="Включить симуляцию климата (горячая клавиша: D)">
+          <span class="demo-icon">🎮</span>
+          <span class="demo-text">Демо</span>
+        </button>
+
         <!-- Theme Selector -->
         <select class="theme-select" id="theme-select" onchange="changeTheme(this.value, true)">
           <option value="cozy">🏡 Тёплый интерьер</option>
@@ -1482,6 +1594,22 @@
         </button>
       </div>
     </header>
+
+    <!-- DEMO CONTROLS BAR (Visible when Demo is ON) -->
+    <div class="demo-bar" id="demo-bar" style="display: none;">
+      <div class="demo-bar-title">
+        <span class="demo-pulse"></span>
+        <span>Симуляция:</span>
+      </div>
+      <div class="demo-scenarios">
+        <button class="demo-chip active" onclick="setDemoScenario('ideal')">✨ Идеал</button>
+        <button class="demo-chip" onclick="setDemoScenario('dry')">🌵 Сухость</button>
+        <button class="demo-chip" onclick="setDemoScenario('humid')">⚠️ Сырость</button>
+        <button class="demo-chip" onclick="setDemoScenario('stuffy')">💧 Духота</button>
+        <button class="demo-chip" onclick="setDemoScenario('night')">🌙 Сон</button>
+        <button class="demo-chip" onclick="setDemoScenario('auto')" id="chip-auto">🔄 Авто-цикл</button>
+      </div>
+    </div>
 
     <!-- SMART CLIMATE ADVISOR BANNER -->
     <div class="advisor-card status-optimal" id="advisor-card">
@@ -2141,6 +2269,220 @@
       tags.innerHTML = tagsHtml;
     }
 
+    // ==========================================
+    // DEMO / SIMULATION MODE ENGINE
+    // ==========================================
+    let isDemoMode = false;
+    let demoTimer = null;
+    let demoAutoTimer = null;
+    let demoCurrentScenario = 'ideal';
+    const demoScenariosList = ['ideal', 'dry', 'humid', 'stuffy', 'night'];
+    let demoAutoIdx = 0;
+    let demoTicks = 0;
+
+    const demoProfiles = {
+      ideal: {
+        t: 21.8, h: 48.0, isNight: false, bDay: 80, bNight: 5,
+        tMin: 20.0, tMax: 23.5, hMin: 40.0, hMax: 60.0,
+        moldRisk: "Низкий", tTrend: "стаб. →", hTrend: "стаб. →"
+      },
+      dry: {
+        t: 24.8, h: 23.5, isNight: false, bDay: 80, bNight: 5,
+        tMin: 20.0, tMax: 23.5, hMin: 40.0, hMax: 60.0,
+        moldRisk: "Низкий", tTrend: "растёт ↑", hTrend: "падает ↓"
+      },
+      humid: {
+        t: 22.4, h: 74.0, isNight: false, bDay: 80, bNight: 5,
+        tMin: 20.0, tMax: 23.5, hMin: 40.0, hMax: 60.0,
+        moldRisk: "Высокий", tTrend: "стаб. →", hTrend: "растёт ↑"
+      },
+      stuffy: {
+        t: 26.8, h: 63.0, isNight: false, bDay: 80, bNight: 5,
+        tMin: 20.0, tMax: 23.5, hMin: 40.0, hMax: 60.0,
+        moldRisk: "Средний", tTrend: "растёт ↑", hTrend: "стаб. →"
+      },
+      night: {
+        t: 19.5, h: 51.0, isNight: true, bDay: 80, bNight: 5,
+        tMin: 20.0, tMax: 23.5, hMin: 40.0, hMax: 60.0,
+        moldRisk: "Низкий", tTrend: "падает ↓", hTrend: "стаб. →"
+      }
+    };
+
+    function generateSimulatedData(scenarioKey) {
+      const p = demoProfiles[scenarioKey] || demoProfiles.ideal;
+      demoTicks++;
+      const noiseT = Math.sin(demoTicks * 0.45) * 0.15;
+      const noiseH = Math.cos(demoTicks * 0.35) * 0.4;
+      const t = parseFloat((p.t + noiseT).toFixed(1));
+      const h = parseFloat((p.h + noiseH).toFixed(1));
+
+      // Magnus dew point formula
+      const a = 17.27, b = 237.7;
+      const alpha = ((a * t) / (b + t)) + Math.log(h / 100.0);
+      const dewPoint = parseFloat(((b * alpha) / (a - alpha)).toFixed(1));
+
+      // Absolute humidity (g/m3)
+      const e = (h / 100.0) * 6.112 * Math.exp((17.67 * t) / (t + 243.5));
+      const absHum = parseFloat(((216.7 * e) / (273.15 + t)).toFixed(1));
+
+      // Heat Index
+      let heatIndex = t;
+      if (t >= 20.0) {
+        const tf = t * 1.8 + 32.0;
+        let hif = 0.5 * (tf + 61.0 + ((tf - 68.0) * 1.2) + (h * 0.094));
+        if (hif >= 80.0) {
+          hif = -42.379 + 2.04901523*tf + 10.14333127*h - 0.22475541*tf*h
+                - 0.00683783*tf*tf - 0.05481717*h*h + 0.00122874*tf*tf*h
+                + 0.00085282*tf*h*h - 0.00000199*tf*tf*h*h;
+        }
+        heatIndex = parseFloat(((hif - 32.0) / 1.8).toFixed(1));
+      }
+
+      // Generate 24 points smooth Bezier wave
+      const tHist = [];
+      const hHist = [];
+      for (let i = 0; i < 24; i++) {
+        const factor = (i / 23.0) * Math.PI * 2;
+        const waveT = p.t + Math.sin(factor + demoTicks * 0.08) * 0.75 + ((i - 12) * 0.02);
+        const waveH = p.h - Math.cos(factor + demoTicks * 0.08) * 2.2 + ((12 - i) * 0.05);
+        tHist.push(parseFloat(waveT.toFixed(1)));
+        hHist.push(parseFloat(waveH.toFixed(1)));
+      }
+      tHist[tHist.length - 1] = t;
+      hHist[hHist.length - 1] = h;
+
+      const now = new Date();
+      const timeStr = String(now.getHours()).padStart(2, '0') + ':' +
+                      String(now.getMinutes()).padStart(2, '0') + ':' +
+                      String(now.getSeconds()).padStart(2, '0');
+
+      return {
+        t: t,
+        h: h,
+        heatIndex: heatIndex,
+        dewPoint: dewPoint,
+        absHum: absHum,
+        moldRisk: p.moldRisk,
+        dewDesc: dewPoint >= 16.5 ? "Душно (сауна)" : (dewPoint < 4.0 ? "Сухо" : "Комфортно"),
+        tTrend: p.tTrend,
+        hTrend: p.hTrend,
+        isNight: p.isNight,
+        curB: p.isNight ? p.bNight : p.bDay,
+        cfgTMin: p.tMin,
+        cfgTMax: p.tMax,
+        cfgHMin: p.hMin,
+        cfgHMax: p.hMax,
+        bDay: p.bDay,
+        bNight: p.bNight,
+        nStart: 23,
+        nEnd: 7,
+        tOff: 0.0,
+        hOff: 0.0,
+        rssi: -52,
+        uptime: 148 + Math.floor(demoTicks * 2.5 / 60),
+        time: timeStr,
+        sensor: "SHT31 (Симуляция)",
+        sseCount: 1,
+        isMuted: false,
+        tHist: tHist,
+        hHist: hHist
+      };
+    }
+
+    function runDemoTick() {
+      if (!isDemoMode) return;
+      const simData = generateSimulatedData(demoCurrentScenario);
+      applyData(simData);
+    }
+
+    function toggleDemoMode() {
+      isDemoMode = !isDemoMode;
+      const btn = document.getElementById('btn-demo-toggle');
+      const bar = document.getElementById('demo-bar');
+      const connBadge = document.getElementById('conn-badge');
+      const pingText = document.getElementById('ping-text');
+      const pingDot = document.getElementById('ping-dot');
+
+      if (isDemoMode) {
+        playSound('toggle');
+        triggerHaptic('medium');
+        if (btn) btn.classList.add('is-active');
+        if (bar) bar.style.display = 'flex';
+        if (connBadge) connBadge.style.borderColor = 'rgba(168, 85, 247, 0.6)';
+        if (pingText) pingText.innerText = '🎮 ДЕМО (Симуляция)';
+        if (pingDot) {
+          pingDot.style.background = '#c084fc';
+          pingDot.style.boxShadow = '0 0 10px #c084fc';
+        }
+
+        runDemoTick();
+        if (demoTimer) clearInterval(demoTimer);
+        demoTimer = setInterval(runDemoTick, 2500);
+      } else {
+        playSound('click');
+        triggerHaptic('light');
+        if (btn) btn.classList.remove('is-active');
+        if (bar) bar.style.display = 'none';
+        if (demoTimer) clearInterval(demoTimer);
+        if (demoAutoTimer) clearInterval(demoAutoTimer);
+        if (connBadge) connBadge.style.borderColor = '';
+        if (pingDot) {
+          pingDot.style.background = '';
+          pingDot.style.boxShadow = '';
+        }
+        initialFetch();
+        connectSSE();
+      }
+    }
+    window.toggleDemoMode = toggleDemoMode;
+
+    function setDemoScenario(scenarioKey) {
+      playSound('click');
+      triggerHaptic('light');
+      document.querySelectorAll('.demo-chip').forEach(c => c.classList.remove('active'));
+
+      if (scenarioKey === 'auto') {
+        const autoChip = document.getElementById('chip-auto');
+        if (autoChip) autoChip.classList.add('active');
+        startDemoAutoCycle();
+        return;
+      }
+
+      if (demoAutoTimer) clearInterval(demoAutoTimer);
+      demoCurrentScenario = scenarioKey;
+      const targetBtn = Array.from(document.querySelectorAll('.demo-chip')).find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes(scenarioKey));
+      if (targetBtn) targetBtn.classList.add('active');
+
+      runDemoTick();
+    }
+    window.setDemoScenario = setDemoScenario;
+
+    function startDemoAutoCycle() {
+      if (demoAutoTimer) clearInterval(demoAutoTimer);
+      demoAutoTimer = setInterval(() => {
+        if (!isDemoMode) {
+          clearInterval(demoAutoTimer);
+          return;
+        }
+        demoAutoIdx = (demoAutoIdx + 1) % demoScenariosList.length;
+        demoCurrentScenario = demoScenariosList[demoAutoIdx];
+        document.querySelectorAll('.demo-chip').forEach(c => {
+          if (c.id !== 'chip-auto') c.classList.remove('active');
+        });
+        const currentChip = Array.from(document.querySelectorAll('.demo-chip')).find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes(demoCurrentScenario));
+        if (currentChip) currentChip.classList.add('active');
+        runDemoTick();
+      }, 12000);
+    }
+
+    // Keyboard shortcut: press 'D' or 'd' to toggle Demo Mode
+    document.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      if (e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') {
+        toggleDemoMode();
+      }
+    });
+
     // TAB SWITCHING
     function switchTab(tabId) {
       playSound('tab');
@@ -2517,6 +2859,7 @@
 
     // INITIAL FETCH WITH RTT MEASUREMENT
     async function initialFetch() {
+      if (isDemoMode) return;
       const start = performance.now();
       try {
         const res = await fetch('/api/data');
@@ -2538,6 +2881,7 @@
 
         sseSource = new EventSource('/api/events');
         sseSource.onmessage = (event) => {
+          if (isDemoMode) return;
           try {
             const rtt = Math.max(1, Math.round(performance.now() - lastPingStart));
             const data = JSON.parse(event.data);
