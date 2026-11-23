@@ -905,7 +905,7 @@
       width: 100%;
       cursor: crosshair;
       border-radius: 12px;
-      overflow: hidden;
+      overflow: visible;
       background: rgba(0, 0, 0, 0.15);
       border: 1px solid rgba(255, 255, 255, 0.04);
       padding: 6px 4px 2px 4px;
@@ -932,20 +932,22 @@
     .range-min { bottom: 6px; }
     .tooltip {
       position: absolute;
-      background: rgba(15, 17, 23, 0.92);
-      border: 1px solid var(--border-color-hover);
+      background: rgba(15, 17, 23, 0.95);
+      border: 1px solid var(--accent, #38bdf8);
       color: #ffffff;
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 8px;
       pointer-events: none;
       transform: translate(-50%, -100%);
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.15s ease, transform 0.05s ease;
       white-space: nowrap;
-      z-index: 10;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7), 0 0 10px var(--accent-glow, rgba(56, 189, 248, 0.2));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .graph-timeline {
       display: flex;
@@ -3090,9 +3092,15 @@
       }
 
       const unit = type === 't' ? '°C' : '%';
-      tip.innerHTML = `<b>${val} ${unit}</b> • <span>${timeLabel}</span>`;
-      tip.style.left = `${(svgX / 300) * rect.width}px`;
-      tip.style.top = '12px';
+      const valColor = type === 't' ? 'var(--led-glow-primary, #22c55e)' : 'var(--accent, #38bdf8)';
+      tip.innerHTML = `<b style="color:${valColor}">${val} ${unit}</b> • <span>${timeLabel}</span>`;
+      tip.style.borderColor = valColor;
+      
+      const tipWidth = tip.offsetWidth || 120;
+      const rawLeft = (svgX / 300) * rect.width;
+      const clampedLeft = Math.max(tipWidth / 2 + 6, Math.min(rect.width - tipWidth / 2 - 6, rawLeft));
+      tip.style.left = `${clampedLeft}px`;
+      tip.style.top = '-6px';
       tip.style.opacity = '1';
     }
 
