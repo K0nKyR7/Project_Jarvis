@@ -31,6 +31,7 @@
 #include "mqtt_handler.h"
 #include "captive_portal.h"
 #include "homekit_integration.h"
+#include "yandex_alice.h"
 
 // ========== ПОТОКОБЕЗОПАСНЫЙ МЬЮТЕКС FREERTOS ДЛЯ TELEGRAM & TLS ==========
 SemaphoreHandle_t botMutex = NULL;
@@ -261,6 +262,9 @@ void loop() {
 
     // 5. Неблокирующий MQTT & Home Assistant Auto-Discovery
     mqttLoop();
+
+    // 5.1 Прямая интеграция с Яндекс Алисой (Домовёнок Кузя)
+    aliceLoop(cachedTemp, cachedHum);
 
     // 6. Фоновые алерты
     if (millis() - lastTimeAlertCheck > ALERT_CHECK_INTERVAL) {

@@ -97,5 +97,12 @@ const char* password = "YOUR_WIFI_PASSWORD";
 // Код сопряжения HomeKit по умолчанию: 466-37-726
 // #define ENABLE_HOMESPAN
 
+
+// ========== YANDEX ALICE DIRECT INTEGRATION (ЯНДЕКС АЛИСА БЕЗ HOME ASSISTANT) ==========
+// Прямая отправка данных температуры и влажности в приложение "Дом с Алисой" через шлюз "Домовёнок Кузя" (alexstar.ru)
+#define YANDEX_ALICE_ENABLED  false             // Установите true после получения токена
+#define YANDEX_ALICE_TOKEN    "YOUR_ALICE_TOKEN" // Бесплатный токен устройства из навыка Домовёнок Кузя
+#define YANDEX_ALICE_INTERVAL 60000UL          // Плановый интервал отправки (раз в 60 секунд)
+
 // ========== WATCHDOG ==========
 #define WDT_TIMEOUT_SEC  30
