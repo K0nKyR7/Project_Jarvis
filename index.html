@@ -2551,40 +2551,61 @@
       rayOpacities.push(0.18 + Math.random() * 0.7);
     }
 
-    function calculateLedColor(t, tMin, tMax) {
-      let r = 0, g = 0, b = 0;
-      let status = "Оптимально", desc = "Зелёный спектр • Комфортная температура";
+    // Многокритериальный расчёт свечения индикатора комфорта (HW-479 / Ambient Halo)
+    function calculateLedColor(data) {
+      const t = Number(data.t) || 20.0;
+      const h = Number(data.h) || 50.0;
+      const tMin = Number(data.cfgTMin) || 20.0;
+      const tMax = Number(data.cfgTMax) || 23.5;
+      const hMin = Number(data.cfgHMin) || 40.0;
+      const hMax = Number(data.cfgHMax) || 60.0;
+      const dp = Number(data.dewPoint) || 10.0;
+      const isNight = !!data.isNight;
 
-      if (t <= 18.0) {
-        r = 0; g = 100; b = 255;
-        status = "Холодно";
-        desc = "Синий спектр • Температура ниже 18 °C";
-      } else if (t < tMin) {
-        let denom = tMin - 18.0;
-        let ratio = denom > 0.01 ? (t - 18.0) / denom : 0;
-        ratio = Math.max(0, Math.min(1, ratio));
-        r = 0;
-        g = Math.round(ratio * 255);
-        b = Math.round((1.0 - ratio) * 255);
-        status = "Прохладно";
-        desc = "Бирюзовый переход • Близко к нижней норме";
-      } else if (t <= tMax) {
+      let r = 0, g = 0, b = 0;
+      let status = "Оптимально", desc = "Изумрудный спектр • В пределах нормы";
+
+      // 1. Критическая тревога: экстремальная жара (>= 27.5°C) или опасная сырость (>= 70%)
+      if (t >= 27.5 || h >= 70.0) {
+        r = 239; g = 68; b = 68;
+        status = h >= 70.0 ? "Критическая сырость" : "Критическая жара";
+        desc = "Красный спектр • Риск плесени или теплового удара";
+      }
+      // 2. Сырость / Духота (точка росы >= 16.8°C или влажность выше нормы)
+      else if (h > hMax || dp >= 16.8) {
+        r = 192; g = 68; b = 247;
+        status = "Сырость / Духота";
+        desc = "Пурпурный спектр • Душный влажный воздух, откройте окно";
+      }
+      // 3. Сухой воздух (батареи): влажность ниже нормы даже при нормальной температуре
+      else if (h < hMin) {
+        r = 245; g = 158; b = 11;
+        status = "Сухой воздух (" + h.toFixed(0) + "%)";
+        desc = "Янтарный спектр • Воздух пересушен отоплением (нужен увлажнитель)";
+      }
+      // 4. Холодно (температура ниже нормы)
+      else if (t < tMin) {
+        r = 14; g = 165; b = 233;
+        status = "Прохладно (" + t.toFixed(1) + "°C)";
+        desc = "Синий спектр • Температура ниже нормы комфорта";
+      }
+      // 5. Теплее нормы (перегрев)
+      else if (t > tMax) {
+        r = 249; g = 115; b = 22;
+        status = "Теплее нормы (" + t.toFixed(1) + "°C)";
+        desc = "Оранжевый спектр • Температура выше нормы";
+      }
+      // 6. Идеальный ночной сон
+      else if (isNight) {
+        r = 129; g = 140; b = 248;
+        status = "Эталон сна";
+        desc = "Индиго спектр • Ночной восстанавливающий микроклимат";
+      }
+      // 7. ИДЕАЛЬНЫЙ БАЛАНС (ГОСТ 30494 и ВОЗ в норме)
+      else {
         r = 34; g = 215; b = 94;
         status = "Идеальный баланс";
-        desc = "Зелёный спектр • В пределах заданной нормы";
-      } else if (t < 28.0) {
-        let denom = 28.0 - tMax;
-        let ratio = denom > 0.01 ? (t - tMax) / denom : 0;
-        ratio = Math.max(0, Math.min(1, ratio));
-        r = Math.round(ratio * 255);
-        g = Math.round((1.0 - ratio) * 255);
-        b = 0;
-        status = "Теплее нормы";
-        desc = "Янтарный переход • Температура растёт";
-      } else {
-        r = 239; g = 68; b = 68;
-        status = "Жарко";
-        desc = "Красный спектр • Выше порога 28 °C";
+        desc = "Изумрудный спектр • Полный гидротермический комфорт ГОСТ/ВОЗ";
       }
 
       return { r, g, b, status, desc };
@@ -2633,9 +2654,9 @@
       ctx.fill();
     }
 
-    function renderVirtualLed(t, tMin, tMax, curBrightness) {
-      const led = calculateLedColor(t, tMin, tMax);
-      const bFactor = (curBrightness || 100) / 100.0;
+    function renderVirtualLed(data) {
+      const led = calculateLedColor(data);
+      const bFactor = ((data && data.curB) || 100) / 100.0;
       const rgb = `${led.r}, ${led.g}, ${led.b}`;
 
       drawStarburst(led.r, led.g, led.b, bFactor);
@@ -2843,7 +2864,7 @@
         document.getElementById('h-area').setAttribute('d', hPaths.area);
       }
 
-      renderVirtualLed(data.t, data.cfgTMin, data.cfgTMax, data.curB);
+      renderVirtualLed(data);
       updateSmartAdvisor(data);
     }
 

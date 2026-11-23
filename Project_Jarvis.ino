@@ -189,7 +189,7 @@ void setup() {
 
     // Первое чтение датчика
     readSensorCached();
-    if (!isnan(cachedTemp)) updateLedClimate(cachedTemp);
+    if (!isnan(cachedTemp) && !isnan(cachedHum)) updateLedClimate(cachedTemp, cachedHum);
 
     // 🔀 ОПТИМИЗАЦИЯ МНОГОПОТОЧНОСТИ: Запуск задачи Telegram во FreeRTOS
     xTaskCreate(

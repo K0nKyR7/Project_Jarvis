@@ -379,27 +379,44 @@ void setLedColor(int r, int g, int b) {
     #endif
 }
 
-void updateLedClimate(float t) {
-    if (isnan(t)) { setLedColor(0, 0, 0); return; }
+// Комплексный многокритериальный расчёт пригодности воздуха (Температура + Влажность + Точка росы)
+void updateLedClimate(float t, float h) {
+    if (isnan(t) || isnan(h)) { setLedColor(0, 0, 0); return; }
 
     int r = 0, g = 0, b = 0;
+    float dp = calculateDewPoint(t, h);
 
-    if (t <= ALERT_TEMP_LOW) {
-        b = 255;
-    } else if (t < tempMin) {
-        float denom = tempMin - ALERT_TEMP_LOW;
-        float ratio = (denom > 0.01f) ? constrain((t - ALERT_TEMP_LOW) / denom, 0.0f, 1.0f) : 0.0f;
-        g = ratio * 255;
-        b = (1.0f - ratio) * 255;
-    } else if (t <= tempMax) {
-        g = 255;
-    } else if (t < ALERT_TEMP_HIGH) {
-        float denom = ALERT_TEMP_HIGH - tempMax;
-        float ratio = (denom > 0.01f) ? constrain((t - tempMax) / denom, 0.0f, 1.0f) : 0.0f;
-        r = ratio * 255;
-        g = (1.0f - ratio) * 255;
-    } else {
-        r = 255;
+    // 1. Критическая тревога: экстремальная жара (>= 27.0°C) или опасная сырость (>= 68%)
+    if (t >= ALERT_TEMP_HIGH || h >= ALERT_HUM_HIGH) {
+        r = 255; g = 0; b = 0; // Красный спектр
+    }
+    // 2. Сырость / Духота (высокая точка росы >= 16.8°C или влажность выше нормы)
+    else if (h > humMax || (!isnan(dp) && dp >= 16.8f)) {
+        r = 180; g = 20; b = 255; // Пурпурный спектр
+    }
+    // 3. Сухой воздух (радиаторы отопления): влажность ниже нормы даже при идеальной температуре
+    else if (h < humMin) {
+        r = 255; g = 160; b = 0; // Янтарно-жёлтый спектр
+    }
+    // 4. Холодно: температура ниже нормы
+    else if (t < tempMin) {
+        if (t <= ALERT_TEMP_LOW) {
+            r = 0; g = 40; b = 255; // Глубокий синий
+        } else {
+            r = 0; g = 150; b = 255; // Голубой спектр
+        }
+    }
+    // 5. Теплее нормы: перегрев комнаты
+    else if (t > tempMax) {
+        r = 255; g = 90; b = 0; // Оранжевый спектр
+    }
+    // 6. Идеальный ночной микроклимат
+    else if (isNightTime()) {
+        r = 60; g = 110; b = 255; // Мягкий индиго / лаванда
+    }
+    // 7. ИДЕАЛЬНЫЙ БАЛАНС (ГОСТ 30494 и ВОЗ в норме)
+    else {
+        r = 0; g = 255; b = 0; // Чистый изумрудный
     }
 
     setLedColor(r, g, b);
@@ -504,5 +521,5 @@ void saveHistory(Preferences &prefs) {
 void processSensorData() {
     if (!sensorOk()) return;
     updateStats(cachedTemp, cachedHum);
-    updateLedClimate(cachedTemp);
+    updateLedClimate(cachedTemp, cachedHum);
 }
