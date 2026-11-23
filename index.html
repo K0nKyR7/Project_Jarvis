@@ -1536,6 +1536,70 @@
       box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
     }
 
+
+    /* TIMEFRAME SELECTORS & ADVANCED INTERACTIVE CHARTS */
+    .tf-selector {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .tf-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .tf-btn:hover {
+      color: var(--text-main);
+    }
+    .tf-btn.active {
+      background: var(--bg-card);
+      color: var(--text-heading);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    .chart-crosshair {
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .chart-dot {
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .graph-container {
+      touch-action: pan-y;
+      position: relative;
+    }
+
+    /* ULTRA-WIDE & DESKTOP SCALABILITY */
+    @media (min-width: 1080px) {
+      .container {
+        max-width: 1020px;
+      }
+      .val-num {
+        font-size: 42px;
+      }
+      .card {
+        padding: 22px 24px;
+      }
+      .graph-container {
+        height: 85px;
+      }
+    }
+    @media (min-width: 1440px) {
+      .container {
+        max-width: 1140px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1727,6 +1791,11 @@
             </div>
             <span class="card-title">Температура</span>
           </div>
+          <div class="tf-selector" id="t-tf-selector">
+            <button class="tf-btn" id="t-tf-1h" onclick="setTimeframe('1h', 't')">1ч</button>
+            <button class="tf-btn" id="t-tf-6h" onclick="setTimeframe('6h', 't')">6ч</button>
+            <button class="tf-btn active" id="t-tf-24h" onclick="setTimeframe('24h', 't')">24ч</button>
+          </div>
           <div id="temp-badge" class="status-badge badge-ok">В норме</div>
         </div>
 
@@ -1757,15 +1826,18 @@
           <svg class="graph-svg" viewBox="0 0 300 75" preserveAspectRatio="none">
             <defs>
               <linearGradient id="tGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#22c55e" stop-opacity="0.38"/>
-                <stop offset="100%" stop-color="#22c55e" stop-opacity="0.0"/>
+                <stop id="tGradStop1" offset="0%" stop-color="#22c55e" stop-opacity="0.38"/>
+                <stop id="tGradStop2" offset="100%" stop-color="#22c55e" stop-opacity="0.0"/>
               </linearGradient>
             </defs>
+            <rect id="t-band" x="0" y="0" width="300" height="0" fill="rgba(34, 197, 94, 0.08)" rx="2"></rect>
             <path id="t-area" fill="url(#tGrad)" d=""></path>
             <path id="t-line" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" d=""></path>
+            <line id="t-crosshair" class="chart-crosshair" x1="0" y1="0" x2="0" y2="75" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-dasharray="2,2" opacity="0"></line>
+            <circle id="t-dot" class="chart-dot" cx="0" cy="0" r="4.5" fill="#22c55e" stroke="#ffffff" stroke-width="2" opacity="0"></circle>
           </svg>
         </div>
-        <div class="graph-timeline">
+        <div class="graph-timeline" id="t-timeline">
           <span>-24ч</span><span>-18ч</span><span>-12ч</span><span>-6ч</span><span>сейчас</span>
         </div>
       </div>
@@ -1778,6 +1850,11 @@
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
             </div>
             <span class="card-title">Влажность</span>
+          </div>
+          <div class="tf-selector" id="h-tf-selector">
+            <button class="tf-btn" id="h-tf-1h" onclick="setTimeframe('1h', 'h')">1ч</button>
+            <button class="tf-btn" id="h-tf-6h" onclick="setTimeframe('6h', 'h')">6ч</button>
+            <button class="tf-btn active" id="h-tf-24h" onclick="setTimeframe('24h', 'h')">24ч</button>
           </div>
           <div id="hum-badge" class="status-badge badge-ok">В норме</div>
         </div>
@@ -1809,15 +1886,18 @@
           <svg class="graph-svg" viewBox="0 0 300 75" preserveAspectRatio="none">
             <defs>
               <linearGradient id="hGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.38"/>
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0"/>
+                <stop id="hGradStop1" offset="0%" stop-color="#0284c7" stop-opacity="0.38"/>
+                <stop id="hGradStop2" offset="100%" stop-color="#0284c7" stop-opacity="0.0"/>
               </linearGradient>
             </defs>
+            <rect id="h-band" x="0" y="0" width="300" height="0" fill="rgba(2, 132, 199, 0.08)" rx="2"></rect>
             <path id="h-area" fill="url(#hGrad)" d=""></path>
-            <path id="h-line" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" d=""></path>
+            <path id="h-line" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" d=""></path>
+            <line id="h-crosshair" class="chart-crosshair" x1="0" y1="0" x2="0" y2="75" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-dasharray="2,2" opacity="0"></line>
+            <circle id="h-dot" class="chart-dot" cx="0" cy="0" r="4.5" fill="#0284c7" stroke="#ffffff" stroke-width="2" opacity="0"></circle>
           </svg>
         </div>
-        <div class="graph-timeline">
+        <div class="graph-timeline" id="h-timeline">
           <span>-24ч</span><span>-18ч</span><span>-12ч</span><span>-6ч</span><span>сейчас</span>
         </div>
       </div>
@@ -2683,8 +2763,52 @@
       }
     }
 
+// ==========================================
+    // ADVANCED CHART ENGINE (TIMEFRAMES, CROSSHAIR & COMFORT CORRIDOR)
+    // ==========================================
+    const activeTimeframe = { t: '24h', h: '24h' };
+    const lastTipIdx = { t: -1, h: -1 };
+    let latestDataCache = null;
+
+    function getTimeframePoints(pts, tf) {
+      if (!pts || pts.length === 0) return [];
+      if (tf === '1h') {
+        const count = Math.min(pts.length, 12); // last 60 mins (5-min intervals)
+        return pts.slice(pts.length - count);
+      } else if (tf === '6h') {
+        const count = Math.min(pts.length, 72); // last 6 hours
+        return pts.slice(pts.length - count);
+      }
+      return pts; // 24h
+    }
+
+    function setTimeframe(tf, type) {
+      activeTimeframe[type] = tf;
+      playSound('tab');
+      triggerHaptic('light');
+
+      ['1h', '6h', '24h'].forEach(k => {
+        const btn = document.getElementById(`${type}-tf-${k}`);
+        if (btn) btn.classList.toggle('active', k === tf);
+      });
+
+      const tl = document.getElementById(`${type}-timeline`);
+      if (tl) {
+        if (tf === '1h') {
+          tl.innerHTML = '<span>-60м</span><span>-45м</span><span>-30м</span><span>-15м</span><span>сейчас</span>';
+        } else if (tf === '6h') {
+          tl.innerHTML = '<span>-6ч</span><span>-4.5ч</span><span>-3ч</span><span>-1.5ч</span><span>сейчас</span>';
+        } else {
+          tl.innerHTML = '<span>-24ч</span><span>-18ч</span><span>-12ч</span><span>-6ч</span><span>сейчас</span>';
+        }
+      }
+
+      redrawCharts();
+    }
+    window.setTimeframe = setTimeframe;
+
     function buildSmoothPath(arr, width, height) {
-      if (!arr || arr.length === 0) return { line: "", area: "" };
+      if (!arr || arr.length === 0) return { line: "", area: "", min: 0, max: 0 };
       let min = Math.min(...arr);
       let max = Math.max(...arr);
       if (max === min) { max += 0.5; min -= 0.5; }
@@ -2705,241 +2829,116 @@
       }
 
       let area = d + ` L ${points[points.length-1].x} ${height} L 0 ${height} Z`;
-      return { line: d, area: area };
+      return { line: d, area: area, min: min, max: max };
     }
 
-    // UPDATE UI FROM DATA WITH SMOOTH ANIMATIONS
-    function applyData(data) {
-      let historyChanged = false;
-      if (data.tHist && data.tHist.length) {
-        tPoints = data.tHist;
-        historyChanged = true;
-      } else if (!tPoints || tPoints.length === 0) {
-        tPoints = [data.t];
-        historyChanged = true;
-      }
+    function redrawCharts() {
+      const tSlice = getTimeframePoints(tPoints, activeTimeframe.t);
+      const hSlice = getTimeframePoints(hPoints, activeTimeframe.h);
 
-      if (data.hHist && data.hHist.length) {
-        hPoints = data.hHist;
-        historyChanged = true;
-      } else if (!hPoints || hPoints.length === 0) {
-        hPoints = [data.h];
-        historyChanged = true;
-      }
+      const tPaths = buildSmoothPath(tSlice, 300, 75);
+      const tLine = document.getElementById('t-line');
+      const tArea = document.getElementById('t-area');
+      if (tLine) tLine.setAttribute('d', tPaths.line);
+      if (tArea) tArea.setAttribute('d', tPaths.area);
 
-      // Smooth countup animations for metrics
-      animateValue('temp-val', data.t, 1);
-      animateValue('hum-val', data.h, 1);
-      animateValue('heat-val', data.heatIndex, 1);
-      animateValue('dew-val', data.dewPoint, 1);
-      if (data.absHum !== undefined) animateValue('abs-hum-val', data.absHum, 1);
-      if (data.moldRisk) document.getElementById('mold-val').innerText = data.moldRisk;
-      if (data.tTrend) document.getElementById('temp-trend').innerText = data.tTrend;
-      if (data.hTrend) document.getElementById('hum-trend').innerText = data.hTrend;
+      const hPaths = buildSmoothPath(hSlice, 300, 75);
+      const hLine = document.getElementById('h-line');
+      const hArea = document.getElementById('h-area');
+      if (hLine) hLine.setAttribute('d', hPaths.line);
+      if (hArea) hArea.setAttribute('d', hPaths.area);
 
-      const mText = document.getElementById('mute-text');
-      const mIcon = document.getElementById('mute-icon');
-      if (mText && mIcon) {
-        if (data.isMuted) {
-          mText.innerText = "Алерты заглушены (вкл.)";
-          mIcon.innerText = "🔕";
-        } else {
-          mText.innerText = "Заглушить алерты (1ч)";
-          mIcon.innerText = "🔔";
+      const tMinPill = document.getElementById('t-min-pill');
+      const tMaxPill = document.getElementById('t-max-pill');
+      if (tMinPill) tMinPill.innerText = tPaths.min.toFixed(1);
+      if (tMaxPill) tMaxPill.innerText = tPaths.max.toFixed(1);
+
+      const hMinPill = document.getElementById('h-min-pill');
+      const hMaxPill = document.getElementById('h-max-pill');
+      if (hMinPill) hMinPill.innerText = hPaths.min.toFixed(1);
+      if (hMaxPill) hMaxPill.innerText = hPaths.max.toFixed(1);
+
+      // Render target comfort corridors
+      if (latestDataCache) {
+        const tBand = document.getElementById('t-band');
+        if (tBand && tPaths.max > tPaths.min) {
+          const tRange = tPaths.max - tPaths.min;
+          const cfgTMin = Number(latestDataCache.cfgTMin) || 20.0;
+          const cfgTMax = Number(latestDataCache.cfgTMax) || 23.5;
+          const normMax = Math.max(0, Math.min(1, (cfgTMax - tPaths.min) / tRange));
+          const normMin = Math.max(0, Math.min(1, (cfgTMin - tPaths.min) / tRange));
+          const yTop = 75 - (normMax * (75 - 18) + 9);
+          const yBottom = 75 - (normMin * (75 - 18) + 9);
+          const h = Math.max(2, yBottom - yTop);
+          tBand.setAttribute('y', yTop);
+          tBand.setAttribute('height', h);
         }
-      }
 
-      document.getElementById('wifi-val').innerText = data.rssi;
-      document.getElementById('uptime-val').innerText = data.uptime;
-      document.getElementById('clock-val').innerText = data.time || "--:--:--";
-      document.getElementById('dew-desc').innerText = data.dewDesc || "--";
-
-      document.getElementById('mode-badge').innerText = data.isNight ? "🌙 Ночь" : "☀️ День";
-      document.getElementById('bright-badge').innerText = "Яркость: " + data.curB + "%";
-
-      if (data.sensor) {
-        const sBadge = document.getElementById('sensor-badge');
-        if (sBadge) {
-          sBadge.innerText = (data.sensor.indexOf('SHT') !== -1) ? '🟢 ' + data.sensor : '🔵 ' + data.sensor;
+        const hBand = document.getElementById('h-band');
+        if (hBand && hPaths.max > hPaths.min) {
+          const hRange = hPaths.max - hPaths.min;
+          const cfgHMin = Number(latestDataCache.cfgHMin) || 40.0;
+          const cfgHMax = Number(latestDataCache.cfgHMax) || 60.0;
+          const normMax = Math.max(0, Math.min(1, (cfgHMax - hPaths.min) / hRange));
+          const normMin = Math.max(0, Math.min(1, (cfgHMin - hPaths.min) / hRange));
+          const yTop = 75 - (normMax * (75 - 18) + 9);
+          const yBottom = 75 - (normMin * (75 - 18) + 9);
+          const h = Math.max(2, yBottom - yTop);
+          hBand.setAttribute('y', yTop);
+          hBand.setAttribute('height', h);
         }
-      }
-      if (data.sseCount !== undefined) {
-        const cBadge = document.getElementById('clients-badge');
-        if (cBadge) {
-          cBadge.innerText = '👥 ' + data.sseCount + (data.sseCount > 1 ? ' клиента' : ' клиент');
-        }
-      }
-
-      if (!configLoaded) {
-        document.getElementById('cfg-tmin').value = data.cfgTMin;
-        document.getElementById('cfg-tmax').value = data.cfgTMax;
-        document.getElementById('cfg-hmin').value = data.cfgHMin;
-        document.getElementById('cfg-hmax').value = data.cfgHMax;
-
-        document.getElementById('cfg-bday').value = data.bDay;
-        document.getElementById('bday-val').innerText = data.bDay + "%";
-
-        document.getElementById('cfg-bnight').value = data.bNight;
-        document.getElementById('bnight-val').innerText = data.bNight + "%";
-
-        document.getElementById('cfg-nstart').value = data.nStart;
-        document.getElementById('cfg-nend').value = data.nEnd;
-        document.getElementById('cfg-toff').value = (data.tOff !== undefined) ? data.tOff : 0.0;
-        document.getElementById('cfg-hoff').value = (data.hOff !== undefined) ? data.hOff : 0.0;
-        configLoaded = true;
-      }
-
-      // Update Comfort Spectrum Bars (Apple / Nest pattern)
-      const tMinScale = 15.0, tMaxScale = 32.0;
-      const tPct = Math.min(100, Math.max(0, ((data.t - tMinScale) / (tMaxScale - tMinScale)) * 100));
-      const tZoneLeft = Math.min(100, Math.max(0, ((data.cfgTMin - tMinScale) / (tMaxScale - tMinScale)) * 100));
-      const tZoneWidth = Math.min(100 - tZoneLeft, Math.max(0, ((data.cfgTMax - data.cfgTMin) / (tMaxScale - tMinScale)) * 100));
-
-      const tCursor = document.getElementById('t-spectrum-cursor');
-      const tZone = document.getElementById('t-spectrum-zone');
-      if (tCursor) tCursor.style.left = tPct + '%';
-      if (tZone) {
-        tZone.style.left = tZoneLeft + '%';
-        tZone.style.width = tZoneWidth + '%';
-      }
-
-      const hMinScale = 15.0, hMaxScale = 85.0;
-      const hPct = Math.min(100, Math.max(0, ((data.h - hMinScale) / (hMaxScale - hMinScale)) * 100));
-      const hZoneLeft = Math.min(100, Math.max(0, ((data.cfgHMin - hMinScale) / (hMaxScale - hMinScale)) * 100));
-      const hZoneWidth = Math.min(100 - hZoneLeft, Math.max(0, ((data.cfgHMax - data.cfgHMin) / (hMaxScale - hMinScale)) * 100));
-
-      const hCursor = document.getElementById('h-spectrum-cursor');
-      const hZone = document.getElementById('h-spectrum-zone');
-      if (hCursor) hCursor.style.left = hPct + '%';
-      if (hZone) {
-        hZone.style.left = hZoneLeft + '%';
-        hZone.style.width = hZoneWidth + '%';
-      }
-
-      const tMin = Math.min(...tPoints);
-      const tMax = Math.max(...tPoints);
-      document.getElementById('t-min-pill').innerText = tMin.toFixed(1);
-      document.getElementById('t-max-pill').innerText = tMax.toFixed(1);
-
-      const hMin = Math.min(...hPoints);
-      const hMax = Math.max(...hPoints);
-      document.getElementById('h-min-pill').innerText = hMin.toFixed(1);
-      document.getElementById('h-max-pill').innerText = hMax.toFixed(1);
-
-      const tBadge = document.getElementById('temp-badge');
-      if (data.t >= data.cfgTMin && data.t <= data.cfgTMax) {
-        tBadge.className = "status-badge badge-ok";
-        tBadge.innerText = "В норме";
-      } else {
-        tBadge.className = "status-badge badge-warn";
-        tBadge.innerText = data.t < data.cfgTMin ? "Ниже нормы" : "Выше нормы";
-      }
-
-      const hBadge = document.getElementById('hum-badge');
-      const dp = data.dewPoint;
-
-      if (data.h < data.cfgHMin) {
-        hBadge.className = "status-badge badge-warn";
-        hBadge.innerText = (dp < 5.0) ? "Сухо (Тр низкая)" : "Сухо";
-      } else if (data.h > data.cfgHMax) {
-        hBadge.className = "status-badge badge-warn";
-        hBadge.innerText = (dp >= 18.0) ? "Душно (Сауна)" : "Влажно";
-      } else {
-        if (dp >= 16.0) {
-          hBadge.className = "status-badge badge-warn";
-          hBadge.innerText = "Душновато";
-        } else {
-          hBadge.className = "status-badge badge-ok";
-          hBadge.innerText = "В норме";
-        }
-      }
-
-      if (historyChanged || !document.getElementById('t-line').getAttribute('d')) {
-        const tPaths = buildSmoothPath(tPoints, 300, 75);
-        document.getElementById('t-line').setAttribute('d', tPaths.line);
-        document.getElementById('t-area').setAttribute('d', tPaths.area);
-
-        const hPaths = buildSmoothPath(hPoints, 300, 75);
-        document.getElementById('h-line').setAttribute('d', hPaths.line);
-        document.getElementById('h-area').setAttribute('d', hPaths.area);
-      }
-
-      renderVirtualLed(data);
-      updateSmartAdvisor(data);
-    }
-
-    // UPDATE PING STATUS BADGE
-    function updatePingBadge(status, text) {
-      const badge = document.getElementById('conn-badge');
-      const pingText = document.getElementById('ping-text');
-      if (badge && pingText) {
-        badge.className = 'conn-badge ' + status;
-        pingText.innerText = text;
-      }
-    }
-
-    // INITIAL FETCH WITH RTT MEASUREMENT
-    async function initialFetch() {
-      if (isDemoMode) return;
-      const start = performance.now();
-      try {
-        const res = await fetch('/api/data');
-        const rtt = Math.round(performance.now() - start);
-        const data = await res.json();
-        applyData(data);
-        updatePingBadge('online', `Онлайн (${rtt} мс)`);
-      } catch (e) {
-        console.error("Initial fetch error:", e);
-        updatePingBadge('offline', 'Офлайн');
-      }
-    }
-
-    // REALTIME SSE CONNECTION WITH HEARTBEAT
-    function connectSSE() {
-      if (window.EventSource) {
-        updatePingBadge('connecting', 'Синхронизация...');
-        lastPingStart = performance.now();
-
-        sseSource = new EventSource('/api/events');
-        sseSource.onmessage = (event) => {
-          if (isDemoMode) return;
-          try {
-            const rtt = Math.max(1, Math.round(performance.now() - lastPingStart));
-            const data = JSON.parse(event.data);
-            applyData(data);
-            updatePingBadge('online', `Онлайн (${rtt} мс)`);
-            lastPingStart = performance.now();
-          } catch(err) {
-            console.error("SSE parse error:", err);
-          }
-        };
-        sseSource.onerror = (err) => {
-          console.warn("SSE connection lost, reconnecting in 5s...", err);
-          updatePingBadge('offline', 'Переподключение...');
-          if (sseSource) sseSource.close();
-          setTimeout(connectSSE, 5000);
-        };
-      } else {
-        setInterval(initialFetch, 3000);
       }
     }
 
     function showTip(e, type) {
       const box = document.getElementById(type + '-box');
       const tip = document.getElementById(type + '-tip');
-      const pts = type === 't' ? tPoints : hPoints;
+      const crosshair = document.getElementById(type + '-crosshair');
+      const dot = document.getElementById(type + '-dot');
+      const fullPts = type === 't' ? tPoints : hPoints;
+      const pts = getTimeframePoints(fullPts, activeTimeframe[type]);
       if (!pts || pts.length === 0) return;
 
       const rect = box.getBoundingClientRect();
-      const x = e.clientX - rect.left;
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
       const idx = Math.min(Math.max(Math.round((x / rect.width) * (pts.length - 1)), 0), pts.length - 1);
 
-      const val = pts[idx].toFixed(1) + (type === 't' ? ' °C' : ' %');
-      const minsAgo = Math.round((pts.length - 1 - idx) * 5);
+      if (lastTipIdx[type] !== idx) {
+        playSound('slider');
+        lastTipIdx[type] = idx;
+      }
 
-      tip.innerText = `${val} (${minsAgo === 0 ? 'сейчас' : minsAgo + ' мин. назад'})`;
-      tip.style.left = x + 'px';
-      tip.style.top = '25px';
+      const val = pts[idx].toFixed(1);
+      const min = Math.min(...pts);
+      const max = Math.max(...pts);
+      const norm = max > min ? (pts[idx] - min) / (max - min) : 0.5;
+      const svgX = (idx / (pts.length - 1 || 1)) * 300;
+      const svgY = 75 - (norm * (75 - 18) + 9);
+
+      if (crosshair) {
+        crosshair.setAttribute('x1', svgX);
+        crosshair.setAttribute('x2', svgX);
+        crosshair.style.opacity = '1';
+      }
+      if (dot) {
+        dot.setAttribute('cx', svgX);
+        dot.setAttribute('cy', svgY);
+        dot.style.opacity = '1';
+      }
+
+      // Time calculation
+      const tf = activeTimeframe[type];
+      const minsStep = tf === '1h' ? 5 : (tf === '6h' ? 5 : 5);
+      const minsAgo = Math.round((pts.length - 1 - idx) * minsStep);
+      let timeLabel = "сейчас";
+      if (minsAgo > 0) {
+        timeLabel = minsAgo < 60 ? `${minsAgo} мин. назад` : `${(minsAgo / 60).toFixed(1)} ч. назад`;
+      }
+
+      const unit = type === 't' ? '°C' : '%';
+      tip.innerHTML = `<b>${val} ${unit}</b> • <span>${timeLabel}</span>`;
+      tip.style.left = `${(svgX / 300) * rect.width}px`;
+      tip.style.top = '12px';
       tip.style.opacity = '1';
     }
 
@@ -2951,7 +2950,12 @@
 
     function hideTip(type) {
       const tip = document.getElementById(type + '-tip');
+      const crosshair = document.getElementById(type + '-crosshair');
+      const dot = document.getElementById(type + '-dot');
       if (tip) tip.style.opacity = '0';
+      if (crosshair) crosshair.style.opacity = '0';
+      if (dot) dot.style.opacity = '0';
+      lastTipIdx[type] = -1;
     }
 
     function resetToStandards() {
